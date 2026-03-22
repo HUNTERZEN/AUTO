@@ -3,8 +3,8 @@ set -o pipefail
 
 # ================= TIMEZONE =================
 echo "🕒 Switching system timezone to Asia/Kolkata (IST)"
-sudo rm -f /etc/localtime
-sudo ln -s /usr/share/zoneinfo/Asia/Kolkata /etc/localtime
+rm -f /etc/localtime
+ln -s /usr/share/zoneinfo/Asia/Kolkata /etc/localtime
 echo "🕒 Current system time: $(date)"
 
 # ================= ROM INFO =================
@@ -58,17 +58,15 @@ echo ">>>> [STEP] Repo Sync"
 if [ -f /opt/crave/resync.sh ]; then
     /opt/crave/resync.sh
 else
-    repo sync -c --force-sync --no-tags --no-clone-bundle -j$(nproc --all)
+    repo sync -c --force-sync --no-tags --no-clone-bundle -j8
 fi
 
 echo ">>>> [STEP] Export info & Build"
 . build/envsetup.sh
 export TZ=Asia/Kolkata
-export BUILD_USERNAME=NITROX
-export BUILD_HOSTNAME=HUNTERZEN
 lunch clover_spartan-bp4a-user
 mka installclean
-mka clover -j$(nproc --all) 2>&1 | tee build.log
+mka clover -j8 2>&1 | tee build.log
 [ "${PIPESTATUS[0]}" -ne 0 ] && on_fail
 
 # ================= SUCCESS =================
